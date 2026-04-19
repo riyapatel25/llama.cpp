@@ -109,6 +109,11 @@ function(ggml_add_cpu_backend_variant_impl tag_name)
             ggml-cpu/arch/arm/quants.c
             ggml-cpu/arch/arm/repack.cpp
             )
+        if (GGML_Q1_0_LUT)
+            list(APPEND GGML_CPU_SOURCES ggml-cpu/arch/arm/quants-lut.c)
+            target_compile_definitions(${GGML_CPU_NAME} PRIVATE GGML_Q1_0_LUT)
+            message(STATUS "Q1_0 LUT kernel enabled")
+        endif()
 
         if (MSVC AND NOT CMAKE_C_COMPILER_ID STREQUAL "Clang")
             message(FATAL_ERROR "MSVC is not supported for ARM, use clang")
