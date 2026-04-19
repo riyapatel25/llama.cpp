@@ -138,12 +138,6 @@ void quantize_row_q8_K(const float * GGML_RESTRICT x, void * GGML_RESTRICT y, in
 //===================================== Dot products =================================
 
 void ggml_vec_dot_q1_0_q8_0(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc) {
-#ifdef GGML_Q1_0_LUT
-    extern void ggml_vec_dot_q1_0_q8_0_lut(int n, float * s, size_t bs,
-        const void * vx, size_t bx, const void * vy, size_t by, int nrc);
-    ggml_vec_dot_q1_0_q8_0_lut(n, s, bs, vx, bx, vy, by, nrc);
-    return;
-#endif
     const int qk = QK1_0;  // 128
     const int nb = n / qk;
 

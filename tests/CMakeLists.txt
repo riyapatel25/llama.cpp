@@ -298,3 +298,8 @@ if (TARGET gguf-model-data)
     target_link_libraries(export-graph-ops PRIVATE gguf-model-data)
     target_compile_definitions(export-graph-ops PRIVATE LLAMA_HF_FETCH)
 endif()
+
+# ------- Q1_0 LUT kernel test (only when the kernel is enabled) -------
+if (GGML_Q1_0_LUT)
+    llama_build_and_test(test-q1_0-lut.cpp)
+endif()

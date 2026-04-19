@@ -1368,6 +1368,23 @@ UseGgmlGemm1:;
 UseGgmlGemm2:;
 #endif
 
+#ifdef GGML_Q1_0_LUT
+    // Matmul-level LUT hook for Q1_0 weights (1-bit Bonsai experiment).
+    // Activations have been quantized to Q8_0 in params->wdata above, and
+    // the barrier has been crossed. Our kernel builds activation lookup
+    // tables once, then computes all output rows via table queries. Returns
+    // false for unsupported shapes (batched matmul, large K, etc.) so
+    // execution falls through to the standard per-row path below.
+    if (src0->type == GGML_TYPE_Q1_0) {
+        extern bool ggml_q1_0_lut_mul_mat(
+            const struct ggml_compute_params * params,
+            struct ggml_tensor * dst);
+        if (ggml_q1_0_lut_mul_mat(params, dst)) {
+            return;
+        }
+    }
+#endif
+
     // This is the size of the first dimension of the result, so we can iterate that way. (see the ASSERT above, these are the same numbers)
     const int64_t nr0 = ne0;
 
