@@ -261,6 +261,7 @@ static void compute_groups_neon(
 
             const uint8_t * pair_base = &rep_bits[group_bit_base + B * 256];
 
+            #pragma GCC unroll 4
             for (int k = 0; k < 4; k++) {
                 const int   abs_block = (int)B * 4 + k;
                 const float d1        = g_act_scales[abs_block];
@@ -268,6 +269,7 @@ static void compute_groups_neon(
                 int16x8_t acc_lo8 = vdupq_n_s16(0);
                 int16x8_t acc_hi8 = vdupq_n_s16(0);
 
+                #pragma GCC unroll 4
                 for (int pp = 0; pp < 4; pp++) {
                     const int pair_index     = k * 4 + pp;
                     const int chunk_even_loc = (pair_index * 2) & 7;
