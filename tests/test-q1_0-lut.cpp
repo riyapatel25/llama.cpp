@@ -177,9 +177,20 @@ int main() {
     failed += run_case(  8,  640, 99,  1e-3f);  // non-power-of-two K
     failed += run_case(256, 1024, 17,  1e-3f);  // medium
 
-    // 3. Bonsai-realistic shape (1.7B: hidden 2048, lm_head 151936 etc.).
-    //    Pick a modest tile to keep the test fast but meaningful.
+    // 3. Bonsai-realistic shapes from Bonsai 1.7B forward pass.
+    //    Tolerance 3e-3 abs; typical observed max-abs-diff << 1e-4 even at
+    //    these sizes because the FP sum order differs only within each
+    //    Q8_0 block.
     failed += run_case(256, 2048, 31337, 2e-3f);
+    failed += run_case(2048, 2048, 101, 3e-3f);  // q_proj / o_proj
+    failed += run_case(1024, 2048, 202, 3e-3f);  // k_proj / v_proj
+    failed += run_case(6144, 2048, 303, 3e-3f);  // gate_proj / up_proj
+    failed += run_case(2048, 6144, 404, 3e-3f);  // down_proj (large K)
+
+    // 4. Non-aligned M: forces scalar fallback path.
+    failed += run_case( 17, 256, 47, 1e-3f);
+    failed += run_case( 48, 512, 53, 1e-3f);  // M=48 divisible -> NEON; sanity for 3 groups
+    failed += run_case( 35, 256, 59, 1e-3f);
 
     printf("\n===== %s =====\n", failed ? "TEST FAILED" : "ALL TESTS PASSED");
     return failed ? 1 : 0;
